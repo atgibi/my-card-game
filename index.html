@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Minimal Kart Oyunu</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; padding: 20px; }
+    input { margin: 4px; }
+    button { margin: 4px; }
+    pre { background:#f4f4f4; padding:10px; }
+  </style>
+</head>
+<body>
+  <h2>Minimal Kart Oyunu (Demo)</h2>
+
+  <input id="room" placeholder="Oda ID (ör: 123)" value="123">
+  <input id="name" placeholder="Adınız" value="Oyuncu">
+  <button onclick="createRoom()">Oda Oluştur</button>
+  <button onclick="joinRoom()">Odaya Katıl</button>
+
+  <div style="margin-top:12px;">
+    <button onclick="playCard('Karo As')">Karo As Oyna</button>
+    <button onclick="playCard('Maça 7')">Maça 7 Oyna</button>
+    <button onclick="playCard('Kupa Papaz')">Kupa Papaz Oyna</button>
+  </div>
+
+  <h3>Oyuncular</h3>
+  <pre id="players">-</pre>
+
+  <h3>Masa</h3>
+  <pre id="table">-</pre>
+
+  <!-- socket.io client'ı sunucudan alıyoruz -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io(); // aynı origin kullanıldığı için boş bırakıyoruz
+
+    function createRoom() {
+      socket.emit('createRoom', { roomId: document.getElementById('room').value, name: document.getElementById('name').value });
+    }
+
+    function joinRoom() {
+      socket.emit('joinRoom', { roomId: document.getElementById('room').value, name: document.getElementById('name').value });
+    }
+
+    function playCard(card) {
+      socket.emit('playCard', { roomId: document.getElementById('room').value, card });
+    }
+
+    socket.on('roomUpdate', (data) => {
+      document.getElementById('players').innerText = JSON.stringify(data.players, null, 2);
+    });
+
+    socket.on('updateTable', (data) => {
+      document.getElementById('table').innerText = JSON.stringify(data, null, 2);
+    });
+
+    socket.on('errorMsg', (m) => alert(m));
+  </script>
+</body>
+</html>
